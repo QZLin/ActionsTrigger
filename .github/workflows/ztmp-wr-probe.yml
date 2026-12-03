@@ -18,7 +18,7 @@ jobs:
       - name: Try approve and merge on a test pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -uo pipefail
@@ -27,9 +27,9 @@ jobs:
             tmp-wr*) ;;
             *) echo "not the probe branch, exiting"; exit 0 ;;
           esac
-          n=$(gh api "repos/$REPO/pulls?state=open&head=$REPO:$BRANCH" --jq '.[0].number')
+          n=$(gh api "repos/$GH_REPO/pulls?state=open&head=$GH_REPO:$BRANCH" --jq '.[0].number')
           echo "pr=$n"
-          url="https://github.com/$REPO/pull/$n"
+          url="https://github.com/$GH_REPO/pull/$n"
           echo "--- approve"
           if gh pr review --approve "$url"; then echo "APPROVE OK"; else echo "APPROVE FAILED"; fi
           echo "--- merge"
