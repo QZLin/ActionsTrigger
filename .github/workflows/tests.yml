@@ -1,0 +1,38 @@
+name: Tests
+
+# Pull requests need a check of their own: `main.yml` runs the trigger script with
+# a personal token, which Dependabot pull requests cannot see at all (workflows
+# triggered by Dependabot get a read-only token and no user-defined secrets).
+# This workflow is therefore independent of everything in `main.yml` and only needs
+# the checked out code, so it runs unchanged for Dependabot and for humans.
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: unit-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Init Python Env
+        run: uv sync
+      - name: Run unit tests
+        run: uv run python -m unittest discover -s tests -v
+      - name: Check the dependency lock
+        # Dependabot rewrites uv.lock, so this is the step that actually fails when
+        # a bump leaves the lock inconsistent with the manifests.
+        run: uv lock --check

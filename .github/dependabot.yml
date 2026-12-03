@@ -9,7 +9,23 @@ updates:
     directory: / # Location of package manifests
     schedule:
       interval: weekly
-  - package-ecosystem: pip
+    # One pull request per week instead of one per action: separate bumps of the
+    # same `uses:` lines keep conflicting with each other (see #17/#18, both
+    # superseded by #19).
+    groups:
+      github-actions-minor-patch:
+        patterns: [ "*" ]
+        update-types: [ "minor", "patch" ]
+
+  # The project is managed by uv, so `uv` (not `pip`) is the ecosystem that keeps
+  # uv.lock current; `pip` would only look at pyproject.toml, whose dependencies
+  # are unpinned and therefore never have anything to bump.
+  # https://docs.astral.sh/uv/guides/integration/dependabot/
+  - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
+    groups:
+      python-minor-patch:
+        patterns: [ "*" ]
+        update-types: [ "minor", "patch" ]
