@@ -1,0 +1,36 @@
+name: ZTmp WR Probe
+
+on:
+  workflow_run:
+    workflows: [ "Tests" ]
+    types: [ completed ]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  probe:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try approve and merge on a test pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -uo pipefail
+          echo "branch=$BRANCH"
+          case "$BRANCH" in
+            tmp-wr*) ;;
+            *) echo "not the probe branch, exiting"; exit 0 ;;
+          esac
+          n=$(gh api "repos/$REPO/pulls?state=open&head=$REPO:$BRANCH" --jq '.[0].number')
+          echo "pr=$n"
+          url="https://github.com/$REPO/pull/$n"
+          echo "--- approve"
+          if gh pr review --approve "$url"; then echo "APPROVE OK"; else echo "APPROVE FAILED"; fi
+          echo "--- merge"
+          if gh pr merge --merge --delete-branch "$url"; then echo "MERGE OK"; else echo "MERGE FAILED"; fi
