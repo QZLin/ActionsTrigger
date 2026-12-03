@@ -1,0 +1,11 @@
+name: Probe Target NoPerms
+
+on:
+  pull_request_target:
+    branches: [ "main" ]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "hello kinds=${{ github.event.action }}"
