@@ -5,15 +5,34 @@ dsh-workspace-migrate:
     repo: deepseek-ai/deepseek-harness
     branch: master
   actions:
-  - name: workflow_dispatch
-    repo: QZLin/dsh-workspace
+  
+  - repo: QZLin/dsh-workspace
+    name: workflow_dispatch
     branch: main
     id: dsh-migrate.yml
-  - name: workflow_dispatch
-    repo: QZLin/dsh-silent-model-switch
+    
+  - repo: QZLin/dsh-silent-model-switch
+    name: workflow_dispatch
     branch: main
     id: dsh-migrate.yml
-  - name: workflow_dispatch
-    repo: QZLin/dsh-clean-to-llm
+    
+  - repo: QZLin/dsh-clean-to-llm
+    name: workflow_dispatch
     branch: main
     id: dsh-migrate.yml
+    
+  - repo: QZLin/dsh-chat-export
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+    
+  - repo: QZLin/dsh-serial-console
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+    
+  - repo: QZLin/dsh-auto-retry
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+
