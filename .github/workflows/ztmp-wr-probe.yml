@@ -27,7 +27,7 @@ jobs:
             tmp-wr*) ;;
             *) echo "not the probe branch, exiting"; exit 0 ;;
           esac
-          n=$(gh api "repos/$GH_REPO/pulls?state=open&head=$GH_REPO:$BRANCH" --jq '.[0].number')
+          n=$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq '.[0].number')
           echo "pr=$n"
           url="https://github.com/$GH_REPO/pull/$n"
           echo "--- approve"
