@@ -164,8 +164,12 @@ class PruneTestCase(BookkeepingTestCase):
         repo_values.assert_not_called()
 
     def test_missing_run_id_is_ignored(self):
-        with mock.patch.object(duplicate_runs, 'repo_values') as repo_values:
-            result = duplicate_runs.prune('hash-a', 'hash-a', run_id=None, event='schedule')
+        # ``run_id=None`` only means "fall back to settings", so the missing id has
+        # to be simulated on the settings instead of being passed as the argument;
+        # otherwise the test passes locally but fails wherever GITHUB_RUN_ID is set.
+        with mock.patch.object(duplicate_runs.settings, 'run_id', return_value=None), \
+                mock.patch.object(duplicate_runs, 'repo_values') as repo_values:
+            result = duplicate_runs.prune('hash-a', 'hash-a', event='schedule')
 
         self.assertEqual(result.action, 'skipped')
         repo_values.assert_not_called()
