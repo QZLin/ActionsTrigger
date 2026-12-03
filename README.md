@@ -313,6 +313,29 @@ to `main` and on demand):
 `settings.py`. The workflow needs `permissions: write-all` because it writes
 Actions variables.
 
+## Dependencies
+
+`.github/dependabot.yml` keeps the pinned actions and `uv.lock` current. Both
+ecosystems group their minor and patch bumps into a single weekly pull request:
+bumping the same `uses:` lines in separate pull requests kept producing
+conflicts, and one grouped pull request is easier to merge than a handful that
+supersede each other.
+
+Two workflows handle those pull requests:
+
+* `.github/workflows/tests.yml` runs the unit tests and `uv lock --check` on every
+  pull request. It has to live apart from `main.yml`, because `main.yml` needs a
+  personal token and Dependabot pull requests run without user-defined secrets.
+* `.github/workflows/dependabot-auto-merge.yml` approves a Dependabot pull
+  request, waits until its `unit-tests` check is green and then merges it. It uses
+  `pull_request_target` (Dependabot's own `pull_request` run has a read-only
+  token) but never checks out or runs code from the pull request, so no untrusted
+  code sees the token. Major bumps are left open for a human.
+
+`main` has no required status checks, so the merge is gated by the workflow
+itself instead of by branch protection; merging with `--match-head-commit` makes
+sure the checks that passed are the checks that get merged.
+
 ## Tests
 
 ```pwsh
