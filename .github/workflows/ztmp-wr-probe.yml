@@ -15,9 +15,10 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Try approve and merge on a test pull request
+      - name: Approve and merge the probe pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
@@ -27,8 +28,9 @@ jobs:
             tmp-wr*) ;;
             *) echo "not the probe branch, exiting"; exit 0 ;;
           esac
-          n=$(gh api "repos/$REPO/pulls?state=open&head=$REPO:$BRANCH" --jq '.[0].number')
+          n=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$BRANCH" --jq '.[0].number')
           echo "pr=$n"
+          [ -n "$n" ] || { echo "no pull request found"; exit 1; }
           url="https://github.com/$REPO/pull/$n"
           echo "--- approve"
           if gh pr review --approve "$url"; then echo "APPROVE OK"; else echo "APPROVE FAILED"; fi

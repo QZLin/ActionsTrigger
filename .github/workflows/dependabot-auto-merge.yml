@@ -51,10 +51,11 @@ jobs:
           # The run lists its pull requests, but that list can be empty (it is
           # resolved against the current state, and a merged branch is gone), so
           # the head branch is the reliable way to find the pull request.
+          # `head` wants `owner:branch`, not `owner/repo:branch`.
           number=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '.pull_requests[0].number // empty' || true)
           if [ -z "$number" ]; then
             echo "run $RUN_ID lists no pull request, looking up branch $RUN_HEAD_BRANCH"
-            number=$(gh api --paginate "repos/$REPO/pulls?state=open&head=$REPO:$RUN_HEAD_BRANCH" \
+            number=$(gh api --paginate "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$RUN_HEAD_BRANCH" \
                        --jq '.[0].number // empty')
           fi
           if [ -z "$number" ]; then
@@ -119,6 +120,8 @@ jobs:
           && steps.metadata.outputs.update-type != 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ github.token }}
+          # `gh pr` needs a repository context, which this job does not check out
+          GH_REPO: ${{ github.repository }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ steps.pr.outputs.number }}
           HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
