@@ -15,22 +15,16 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Try approve and merge on a test pull request
+      - name: Diagnose gh in workflow_run
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
-          set -uo pipefail
-          echo "branch=$BRANCH"
-          case "$BRANCH" in
-            tmp-wr*) ;;
-            *) echo "not the probe branch, exiting"; exit 0 ;;
-          esac
-          n=$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq '.[0].number')
-          echo "pr=$n"
-          url="https://github.com/$GH_REPO/pull/$n"
-          echo "--- approve"
-          if gh pr review --approve "$url"; then echo "APPROVE OK"; else echo "APPROVE FAILED"; fi
-          echo "--- merge"
-          if gh pr merge --merge --delete-branch "$url"; then echo "MERGE OK"; else echo "MERGE FAILED"; fi
+          echo "GH_REPO=$GH_REPO BRANCH=$BRANCH"
+          echo "--- pwd"; pwd
+          echo "--- raw gh api (list open prs)"
+          gh api "repos/$GH_REPO/pulls?state=open" --jq '.[].head.label' 2>&1 | head -5
+          echo "--- filtered"
+          gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq '.[0].number' 2>&1 | head -5
+          echo "--- done"
