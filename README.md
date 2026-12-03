@@ -326,15 +326,23 @@ Two workflows handle those pull requests:
 * `.github/workflows/tests.yml` runs the unit tests and `uv lock --check` on every
   pull request. It has to live apart from `main.yml`, because `main.yml` needs a
   personal token and Dependabot pull requests run without user-defined secrets.
-* `.github/workflows/dependabot-auto-merge.yml` approves a Dependabot pull
-  request, waits until its `unit-tests` check is green and then merges it. It uses
-  `pull_request_target` (Dependabot's own `pull_request` run has a read-only
-  token) but never checks out or runs code from the pull request, so no untrusted
-  code sees the token. Major bumps are left open for a human.
+* `.github/workflows/dependabot-auto-merge.yml` approves a Dependabot pull request
+  and merges it once its `Tests` run is green. Major bumps are left open for a
+  human.
+
+The merge workflow is triggered by the *completed* `Tests` run (`workflow_run`)
+rather than by the pull request itself, because either pull request event fails
+here: a `pull_request` run started by Dependabot gets a read-only token, and
+`pull_request_target` runs in this repository end in `startup_failure` with zero
+jobs (even for a workflow that only echoes a string). A `workflow_run` starts with
+the normal token, and it still never checks out or executes code from the pull
+request - it only reads the finished run and calls the API, so no untrusted code
+ever sees the token.
 
 `main` has no required status checks, so the merge is gated by the workflow
-itself instead of by branch protection; merging with `--match-head-commit` makes
-sure the checks that passed are the checks that get merged.
+itself instead of by branch protection: it acts only on a green `Tests` run of
+exactly the commit it merges, and `--match-head-commit` makes sure the branch did
+not move in between.
 
 ## Tests
 
