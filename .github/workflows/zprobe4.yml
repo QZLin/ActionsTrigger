@@ -12,20 +12,16 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: View
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr view "$PR_URL" --json number,author,reviewDecision --jq '"pr #\(.number) by \(.author.login) review=\(.reviewDecision)"'
       - name: Approve
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          echo "authorizer=${{ github.event.pull_request.user.login }}"
-          gh pr review --approve "$PR_URL" && echo "APPROVE OK" || echo "APPROVE FAILED"
+          echo "author is ${{ github.event.pull_request.user.login }}"
+          if gh pr review --approve "$PR_URL"; then echo "APPROVE OK"; else echo "APPROVE FAILED"; fi
       - name: Merge
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --merge --delete-branch "$PR_URL" && echo "MERGE OK" || echo "MERGE FAILED"
+        run: |
+          if gh pr merge --merge --delete-branch "$PR_URL"; then echo "MERGE OK"; else echo "MERGE FAILED"; fi
