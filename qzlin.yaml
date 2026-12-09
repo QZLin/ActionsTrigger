@@ -18,8 +18,8 @@ coredns_extract:
     name: simple_new_commit
   action:
     name: workflow_dispatch
-    repo: QZLin/coredns-extract
-    branch: main
+    repo: QZLin/forward
+    branch: sync
     id: sync.yaml
 
 minitouch_build:
