@@ -1,15 +1,3 @@
-forward2_sync:
-  type: simple
-  condition:
-    repo: qzlin/forward
-    branch: main
-    name: simple_new_commit
-  action:
-    name: workflow_dispatch
-    repo: qzlin/forward2
-    branch: sync
-    id: sync.yml
-
 coredns_extract:
   type: simple
   condition:
@@ -21,6 +9,18 @@ coredns_extract:
     repo: QZLin/forward
     branch: sync
     id: sync.yaml
+
+forward2_sync:
+  type: simple
+  condition:
+    repo: qzlin/forward
+    branch: main
+    name: simple_new_commit
+  action:
+    name: workflow_dispatch
+    repo: QZLin/forward2
+    branch: sync
+    id: sync.yml
 
 minitouch_build:
   type: simple
