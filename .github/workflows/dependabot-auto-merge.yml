@@ -96,20 +96,37 @@ jobs:
             # fetch-metadata reads pull_request from GITHUB_EVENT_PATH, which
             # workflow_run does not provide. Add the PR we verified above while
             # retaining the original event fields for downstream actions.
-            # Update the runner's original file: it supplies GITHUB_EVENT_PATH
-            # to actions itself, so a GITHUB_ENV override is not reliable.
+            # The runner recreates its event file between steps. Keep our copy
+            # and pass it directly to the metadata process in the next step.
             event_path="$RUNNER_TEMP/dependabot-pr-event.json"
             jq --argjson pr "$pr" '. + {pull_request: $pr}' \
               "$GITHUB_EVENT_PATH" > "$event_path"
-            cp "$event_path" "$GITHUB_EVENT_PATH"
           fi
+
+      - name: Set up Node for Dependabot metadata
+        if: steps.pr.outputs.skip == 'false'
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
 
       - name: Fetch Dependabot metadata
         id: metadata
         if: steps.pr.outputs.skip == 'false'
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Run the official bundled action at the same immutable v3.1.0 SHA.
+          # Set the event path inside this step, after runner initialization.
+          script_path="$RUNNER_TEMP/dependabot-fetch-metadata.js"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/dependabot/fetch-metadata/25dd0e34f4fe68f24cc83900b1fe3fe149efef98/dist/index.js \
+            --output "$script_path"
+          env "INPUT_GITHUB-TOKEN=$GH_TOKEN" \
+            "INPUT_SKIP-COMMIT-VERIFICATION=false" \
+            "INPUT_SKIP-VERIFICATION=false" \
+            "GITHUB_EVENT_PATH=$RUNNER_TEMP/dependabot-pr-event.json" \
+            node "$script_path"
 
       - name: Show what is being updated
         if: steps.pr.outputs.skip == 'false'
