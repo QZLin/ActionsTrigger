@@ -341,8 +341,8 @@ ever sees the token.
 
 `dependabot/fetch-metadata` expects a `pull_request` in its event payload.
 After verifying the PR author, repository and tested commit, the merge workflow
-adds the fetched PR to a temporary copy of the event and supplies it through
-`GITHUB_EVENT_PATH`, retaining the original `workflow_run` fields.
+adds the fetched PR to the runner's event file at `GITHUB_EVENT_PATH`, retaining
+the original `workflow_run` fields.
 
 `main` has no required status checks, so the merge is gated by the workflow
 itself instead of by branch protection: it acts only on a green `Tests` run of
