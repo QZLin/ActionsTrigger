@@ -92,6 +92,16 @@ jobs:
             echo "head_sha=$head_sha"
           } >> "$GITHUB_OUTPUT"
 
+          if [ "$skip" = "false" ]; then
+            # fetch-metadata reads pull_request from GITHUB_EVENT_PATH, which
+            # workflow_run does not provide. Add the PR we verified above while
+            # retaining the original event fields for downstream actions.
+            event_path="$RUNNER_TEMP/dependabot-pr-event.json"
+            jq --argjson pr "$pr" '. + {pull_request: $pr}' \
+              "$GITHUB_EVENT_PATH" > "$event_path"
+            echo "GITHUB_EVENT_PATH=$event_path" >> "$GITHUB_ENV"
+          fi
+
       - name: Fetch Dependabot metadata
         id: metadata
         if: steps.pr.outputs.skip == 'false'

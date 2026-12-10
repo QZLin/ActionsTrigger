@@ -339,6 +339,11 @@ the normal token, and it still never checks out or executes code from the pull
 request - it only reads the finished run and calls the API, so no untrusted code
 ever sees the token.
 
+`dependabot/fetch-metadata` expects a `pull_request` in its event payload.
+After verifying the PR author, repository and tested commit, the merge workflow
+adds the fetched PR to a temporary copy of the event and supplies it through
+`GITHUB_EVENT_PATH`, retaining the original `workflow_run` fields.
+
 `main` has no required status checks, so the merge is gated by the workflow
 itself instead of by branch protection: it acts only on a green `Tests` run of
 exactly the commit it merges, and `--match-head-commit` makes sure the branch did
