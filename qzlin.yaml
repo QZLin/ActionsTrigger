@@ -69,3 +69,13 @@ winscp_trans:
     id: update-translations.yml
     args:
       update_repo: true
+winscp_trans_sync:
+  type: simple
+  condition:
+    name: simple_new_comit
+    repo: QZLin/winscp-trans
+    branch: main
+  aciton:
+    name: workflow_dispatch
+    repo: QZLin/scoop-app-trans
+    id: sync-winscp-trans.yml
