@@ -160,7 +160,7 @@ interchangeable - any handler can be used in either position.
 | `simple_new_commit`  | `repo`, `branch`                            | head commit sha differs from the stored one    | `last_commit_sha` |
 | `simple_new_tag`     | `repo`                                      | newest tag differs from the stored one         | `last_tag`        |
 | `simple_new_release` | `repo`, `allow_prerelease` (must be `true`) | newest release tag differs from the stored one | `last_tag`        |
-| `curl_hash_changed`  | `url`, optional `headers`                   | sha256 of the body differs from the stored one | `last_hash`       |
+| `curl_hash_changed`  | `url`, optional `headers`                   | sha256 of a 2xx response body differs from the stored one | `last_hash`       |
 | `basic_condition`    | –                                           | always                                         | –                 |
 
 ### Actions
@@ -363,7 +363,7 @@ uv run python -m unittest discover -s tests -v
 | `tests/test_external_config.py`   | release/branch sources, yaml filtering, no-override, unsafe names                  |
 | `tests/test_duplicate_runs.py`    | key-information hashing, duplicate windows, deletion, dry-run, CLI                  |
 | `tests/test_rest_api.py`          | `AttrDict`                                                                         |
-| `tests/test_curl_hash_changed.py` | a real HTTP round trip; skipped when the network is unavailable                    |
+| `tests/test_curl_hash_changed.py` | mocked HTTP responses: content changes, success/error statuses, 304, network failures |
 
 ## Known limitations
 
