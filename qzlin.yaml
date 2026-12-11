@@ -56,3 +56,16 @@ MagiskModulesAltRepojsonMirrorUpdate:
     repo: QZLin/Magisk-Modules-Alt-Repo-json
     branch: main
     id: update.yml
+
+winscp_trans:
+  type: simple
+  condition:
+    name: curl_hash_changed
+    url: https://winscp.net/feed.php
+  action:
+    name: workflow_dispatch
+    repo: QZLin/winscp-trans
+    branch: main
+    id: update-translations.yml
+    args:
+      update_repo: true
