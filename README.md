@@ -167,9 +167,24 @@ interchangeable - any handler can be used in either position.
 
 | `name`              | Args                                   | Effect                                                |
 |---------------------|----------------------------------------|-------------------------------------------------------|
-| `workflow_dispatch` | `repo`, `id` (workflow file), `branch` | creates a `workflow_dispatch` event for that workflow |
+| `workflow_dispatch` | `repo`, `id` (workflow file), `branch`, optional `args` dictionary | creates a `workflow_dispatch` event with `args` as workflow inputs |
 | `echo`              | `content`                              | prints the content (useful to test a new unit)        |
 | `basic_action`      | –                                      | does nothing                                          |
+
+For example, pass workflow inputs using an optional `args` dictionary:
+
+```yaml
+- name: workflow_dispatch
+  repo: owner/repo
+  id: build.yml
+  branch: main
+  args:
+    version: v1.2.3
+    deploy: true
+```
+
+The input names must match the target workflow's `workflow_dispatch.inputs`.
+When running the script directly, use `--args '{"version": "v1.2.3", "deploy": true}'`.
 
 ### Writing your own
 
@@ -364,6 +379,7 @@ uv run python -m unittest discover -s tests -v
 | `tests/test_duplicate_runs.py`    | key-information hashing, duplicate windows, deletion, dry-run, CLI                  |
 | `tests/test_rest_api.py`          | `AttrDict`                                                                         |
 | `tests/test_curl_hash_changed.py` | mocked HTTP responses: content changes, success/error statuses, 304, network failures |
+| `tests/test_workflow_dispatch.py` | optional workflow inputs, empty/null dictionaries, invalid input types |
 
 ## Known limitations
 
