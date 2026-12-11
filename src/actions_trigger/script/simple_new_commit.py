@@ -1,10 +1,7 @@
 import argparse
-import json
 import logging
 
-import requests
-
-from ..rest_api import AttrDict, ResultData, api_headers
+from ..rest_api import AttrDict, ResultData, get_branch
 
 
 def handle(args: dict, unit_data: dict) -> ResultData:
@@ -12,16 +9,8 @@ def handle(args: dict, unit_data: dict) -> ResultData:
     args = AttrDict.from_dict(args)
     assert args.repo
     assert args.branch
-    r = requests.get(f'https://api.github.com/repos/{args.repo}/branches',
-                     headers=api_headers())
-    r_data = json.loads(r.content)
-    branch_filtered = [x for x in r_data if x['name'] == args.branch]
-
+    branch_data = get_branch(args.repo, args.branch)
     rd = ResultData(False, unit_data)
-    if len(branch_filtered) != 1:
-        print('false')
-        raise RuntimeError(branch_filtered)
-    branch_data = branch_filtered[0]
     if 'last_commit_sha' not in unit_data or branch_data['commit']['sha'] != unit_data['last_commit_sha']:
         print('true')
         rd.unit_data['last_commit_sha'] = branch_data['commit']['sha']

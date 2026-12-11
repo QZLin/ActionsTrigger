@@ -11,7 +11,7 @@ def handle(args: dict, unit_data: dict) -> ResultData:
     logging.info(__name__)
     assert args['url']
     args.setdefault('headers', None)
-    r = requests.get(args['url'], headers=args['headers'])
+    r = requests.get(args['url'], headers=args['headers'], timeout=(10, 30))
     logging.debug('HTTP status: %s', r.status_code)
     if r.status_code == 304:
         return ResultData(False, unit_data)

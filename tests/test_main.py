@@ -229,5 +229,19 @@ class RunLoopTestCase(unittest.TestCase):
         self.assertEqual(report.failed, {})
 
 
+class VariableCollisionTestCase(unittest.TestCase):
+    def test_rejects_all_colliding_units_before_execution(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'one.yaml').write_text('a-b:\n  type: simple\n')
+            Path(tmp, 'two.yaml').write_text('a_b:\n  type: simple\n')
+            with mock.patch.dict(main.HANDLERS, {'simple': mock.Mock()}) as handlers, \
+                    mock.patch.object(main.ActionsCmd, 'error'):
+                report = main.run(Path(tmp))
+                handlers['simple'].assert_not_called()
+        self.assertEqual(set(report.failed), {'A-B', 'A_B'})
+
+
 if __name__ == '__main__':
     unittest.main()

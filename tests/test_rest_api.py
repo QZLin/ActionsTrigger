@@ -16,5 +16,14 @@ class AttrDictTestCase(unittest.TestCase):
         self.assertIsNone(a.missing)
 
 
+class ActionsCmdTestCase(unittest.TestCase):
+    def test_escapes_workflow_command_data(self):
+        from unittest.mock import patch
+        from actions_trigger.actions_cmd import ActionsCmd
+        with patch('builtins.print') as output:
+            ActionsCmd.error('50%\r\nnext')
+        output.assert_called_once_with('::error::50%25%0D%0Anext')
+
+
 if __name__ == '__main__':
     unittest.main()

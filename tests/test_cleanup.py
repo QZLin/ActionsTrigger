@@ -56,12 +56,12 @@ class ApiWorkflowTestCase(unittest.TestCase):
             {'id': 3, 'created_at': '2026-01-03T00:00:00Z', 'status': 'in_progress',
              'conclusion': None, 'event': 'schedule'},
         ]}
-        first.headers = {'Link': '<next-url>; rel="next"'}
+        first.links = {'next': {'url': 'next-url'}}
         second = mock.Mock(status_code=200)
         second.json.return_value = {'workflow_runs': [{
             'id': 1, 'created_at': '2026-01-01T00:00:00Z', 'status': 'completed',
             'conclusion': 'success', 'event': 'schedule'}]}
-        second.headers = {}
+        second.links = {}
 
         with mock.patch.object(cleanup, '_get', side_effect=[first, second]):
             result = cleanup.list_scheduled_runs('o/r')

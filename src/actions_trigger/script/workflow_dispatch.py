@@ -2,23 +2,14 @@ import argparse
 import json
 import logging
 
-import requests
-
-from ..rest_api import ResultData, api_headers
+from ..rest_api import ResultData, dispatch_workflow
 
 
 # https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event
 def handle(args: dict, unit_data: dict) -> ResultData:
     logging.info(__name__)
     try:
-        payload = {'ref': args['branch']}
-        if args.get('args') is not None:
-            if not isinstance(args['args'], dict):
-                raise ValueError('workflow_dispatch args must be a dictionary')
-            payload['inputs'] = args['args']
-        requests.post(f'https://api.github.com/repos/{args["repo"]}/actions/workflows/{args["id"]}/dispatches',
-                      headers=api_headers(),
-                      data=json.dumps(payload))
+        dispatch_workflow(args['repo'], args['id'], args['branch'], args.get('args'))
         return ResultData(True)
     except Exception as e:
         logging.error(e)

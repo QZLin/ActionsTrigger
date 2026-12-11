@@ -174,6 +174,8 @@ def run(config_path: Path | None = None) -> RunReport:
         report.exit_code = 1
         return report
 
+    configs = []
+    storage_names: dict[str, list[str]] = {}
     for conf_path in sorted(p for p in config_path.iterdir() if p.is_file()):
         logging.info(str(conf_path))
         ActionsCmd.notice(str(conf_path))
@@ -182,9 +184,20 @@ def run(config_path: Path | None = None) -> RunReport:
         if data is None:
             ActionsCmd.warning('Empty conf')
             continue
+        configs.append(data)
+        for unit_id in data:
+            storage_name = variable_name(unit_id.upper()).upper()
+            storage_names.setdefault(storage_name, []).append(unit_id)
 
+    for data in configs:
         for unit_id, args in data.items():
             unit_id = unit_id.upper()
+            storage_name = variable_name(unit_id).upper()
+            if len(storage_names[storage_name]) > 1:
+                message = f'variable name collision: {storage_names[storage_name]} map to {storage_name}'
+                ActionsCmd.error(message)
+                report.failed[unit_id] = message
+                continue
             if 'type' not in args:
                 ActionsCmd.error(f'{unit_id}: key type must exist')
                 continue

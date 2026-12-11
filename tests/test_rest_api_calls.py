@@ -108,7 +108,8 @@ class DeleteRunTestCase(unittest.TestCase):
         with mock.patch.object(rest_api.requests, 'delete',
                                return_value=response(403, {'message': 'Resource not accessible'})), \
                 mock.patch.object(rest_api.ActionsCmd, 'error') as error:
-            self.assertFalse(rest_api.delete_workflow_run('o/r', 7))
+            with self.assertRaises(rest_api.ApiError):
+                rest_api.delete_workflow_run('o/r', 7)
 
         error.assert_called_once()
 
@@ -149,6 +150,70 @@ class VariableNameTestCase(unittest.TestCase):
             rest_api.update_values('MY-UNIT', '{}')
 
         self.assertTrue(patch.call_args.args[0].endswith('/actions/variables/MY_UNIT'))
+
+
+class ApiContractsTestCase(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(rest_api, 'api_headers', return_value={})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_lists_follow_pagination(self):
+        for method in (rest_api.list_releases, rest_api.list_tags):
+            with self.subTest(method=method.__name__):
+                first = response(200, [{'name': 'first'}],
+                                 {'Link': '<https://api.github.com/next>; rel="next"'})
+                second = response(200, [{'name': 'second'}])
+                with mock.patch.object(rest_api.requests, 'get', side_effect=[first, second]) as get:
+                    self.assertEqual(method('o/r'), [{'name': 'first'}, {'name': 'second'}])
+                self.assertEqual(get.call_args_list[0].kwargs['timeout'], (10, 30))
+                self.assertIsNone(get.call_args_list[1].kwargs['params'])
+
+    def test_errors_are_not_missing_resources(self):
+        methods = [(rest_api.list_releases, ('o/r',)), (rest_api.list_tags, ('o/r',)),
+                   (rest_api.list_contents, ('o/r',)),
+                   (rest_api.get_release_by_tag, ('o/r', 'tag')),
+                   (rest_api.get_workflow_run, ('o/r', 1))]
+        for method, args in methods:
+            for status in (401, 403, 429, 500):
+                with self.subTest(method=method.__name__, status=status), \
+                        mock.patch.object(rest_api.requests, 'get', return_value=response(status, {})), \
+                        mock.patch.object(rest_api.ActionsCmd, 'error'):
+                    with self.assertRaises(rest_api.ApiError):
+                        method(*args)
+
+    def test_missing_lookups_return_none(self):
+        with mock.patch.object(rest_api.requests, 'get', return_value=response(404, {})):
+            self.assertIsNone(rest_api.list_contents('o/r'))
+            self.assertIsNone(rest_api.get_release_by_tag('o/r', 'tag'))
+            self.assertIsNone(rest_api.get_workflow_run('o/r', 1))
+
+    def test_error_body_formats(self):
+        for payload in ([], None, 'error', {'message': 'failed'}):
+            with self.subTest(payload=payload):
+                r = response(500, payload)
+                error = rest_api.ApiError('test', r)
+                self.assertEqual(error.status, 500)
+                self.assertIs(error.response, r)
+        r = response(502)
+        r._content = b'<html>bad gateway</html>'
+        self.assertIn('bad gateway', str(rest_api.ApiError('test', r)))
+
+    def test_dispatch_uses_configured_url_json_and_timeout(self):
+        with mock.patch.object(rest_api, 'api_url', return_value='https://enterprise/api/v3'), \
+                mock.patch.object(rest_api.requests, 'post', return_value=response(204)) as post:
+            rest_api.dispatch_workflow('o/r', 'build.yml', 'main', {'deploy': True})
+        self.assertEqual(post.call_args.args[0],
+                         'https://enterprise/api/v3/repos/o/r/actions/workflows/build.yml/dispatches')
+        self.assertEqual(post.call_args.kwargs['json'], {'ref': 'main', 'inputs': {'deploy': True}})
+        self.assertEqual(post.call_args.kwargs['timeout'], (10, 30))
+
+    def test_dispatch_failure_is_not_retried(self):
+        with mock.patch.object(rest_api.requests, 'post', return_value=response(422, {})) as post, \
+                mock.patch.object(rest_api.ActionsCmd, 'error'):
+            with self.assertRaises(rest_api.ApiError):
+                rest_api.dispatch_workflow('o/r', 'build.yml', 'main')
+        post.assert_called_once()
 
 
 if __name__ == '__main__':

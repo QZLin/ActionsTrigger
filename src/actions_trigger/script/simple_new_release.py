@@ -8,7 +8,6 @@ def handle(args: dict, unit_data: dict):
     logging.debug(args)
     args = AttrDict.from_dict(args)
     assert args.repo
-    assert args.allow_prerelease
 
     releases = list_releases(args.repo)
     latest = None
@@ -22,7 +21,7 @@ def handle(args: dict, unit_data: dict):
     if latest is None:
         logging.warning(f'no release was found for {args.repo}#pre:{bool(args.allow_prerelease)}')
     logging.debug(latest)
-    if latest is not None and unit_data['last_tag'] != latest['tag_name']:
+    if latest is not None and unit_data.get('last_tag') != latest['tag_name']:
         logging.debug(latest['tag_name'])
         logging.debug('true')
         unit_data['last_tag'] = latest['tag_name']

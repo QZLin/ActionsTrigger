@@ -74,7 +74,8 @@ def from_branch(repo: str, branch: str, path: str = '') -> list[ConfigFile]:
 
 
 def download(url: str, target: Path) -> None:
-    r = requests.get(url)
+    r = requests.get(url, timeout=(10, 30))
+    r.raise_for_status()
     with target.open('wb') as f:
         f.write(r.content)
     logging.info(f'write to {target}')

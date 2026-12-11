@@ -186,6 +186,14 @@ For example, pass workflow inputs using an optional `args` dictionary:
 The input names must match the target workflow's `workflow_dispatch.inputs`.
 When running the script directly, use `--args '{"version": "v1.2.3", "deploy": true}'`.
 
+GitHub API requests use the configured API base URL and a 10-second connection
+and 30-second read timeout. Unexpected HTTP statuses raise `ApiError`; lookup
+functions return `None` only for an allowed 404. Release and tag lists follow
+pagination. Dispatch requires HTTP 204 and writes are not automatically retried.
+Configuration units whose names map to the same Actions variable (case-insensitive)
+are rejected before execution. Shared types live in `models.py` and workflow
+commands in `actions_cmd.py`; existing imports from `rest_api` remain supported.
+
 ### Writing your own
 
 ```python
@@ -384,9 +392,6 @@ uv run python -m unittest discover -s tests -v
 ## Known limitations
 
 * only the `simple` unit type is implemented
-* `workflow_dispatch` and `simple_new_commit` still hardcode `api.github.com`,
-  so GitHub Enterprise is not fully supported
-* HTTP calls have no timeout
 * a unit's whole state is stored in one Actions variable, so keep it small
 * duplicate pruning keeps at most 20 state windows and never cleans history that
   was created before the feature existed

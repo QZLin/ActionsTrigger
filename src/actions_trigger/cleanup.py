@@ -24,7 +24,7 @@ from typing import Any
 import requests
 
 from . import settings
-from .rest_api import ActionsCmd, ApiError, _next_page, api_headers, delete_workflow_run
+from .rest_api import ActionsCmd, ApiError, _next_page, request, delete_workflow_run
 
 _EXECUTED_RE = re.compile(r'^#[^ ]+ executed \d+/\d+ action\(s\)$')
 _SKIPPED_RE = re.compile(r'^#[^ ]+ skipped$')
@@ -47,7 +47,7 @@ class RunClassification:
 
 
 def _get(url: str, **kwargs: Any) -> requests.Response:
-    return requests.get(url, headers=api_headers(), timeout=30, **kwargs)
+    return request('get', url, **kwargs)
 
 
 def list_scheduled_runs(repo: str, workflow: str = 'main.yml',

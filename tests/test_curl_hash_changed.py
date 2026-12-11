@@ -26,7 +26,7 @@ class CurlHashChangedTestCase(unittest.TestCase):
         self.assertTrue(rd.ok)
         self.assertEqual(state['last_hash'], hashlib.sha256(b'content').hexdigest())
         self.assertFalse(handle(data, state).ok)
-        get.assert_called_with(self.URL, headers=data['headers'])
+        get.assert_called_with(self.URL, headers=data['headers'], timeout=(10, 30))
         get.return_value = self.response(200, b'changed')
         self.assertTrue(handle(data, state).ok)
         self.assertEqual(state['last_hash'], hashlib.sha256(b'changed').hexdigest())
