@@ -85,8 +85,8 @@ niubash_bucket_update:
   condition:
     name: simple_new_release
     repo: unixwin/niubash
-  actions:
-    - name: workflow_dispatch
-      repo: QZLin/niubash-bucket
-      branch: master
-      id: update-manifest.yml
+  action:
+    name: workflow_dispatch
+    repo: QZLin/niubash-bucket
+    branch: master
+    id: update-manifest.yml
