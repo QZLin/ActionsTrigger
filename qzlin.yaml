@@ -72,10 +72,10 @@ winscp_trans:
 winscp_trans_sync:
   type: simple
   condition:
-    name: simple_new_comit
+    name: simple_new_commit
     repo: QZLin/winscp-trans
     branch: main
-  aciton:
+  action:
     name: workflow_dispatch
     repo: QZLin/scoop-app-trans
     id: sync-winscp-trans.yml
