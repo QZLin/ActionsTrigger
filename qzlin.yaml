@@ -79,3 +79,14 @@ winscp_trans_sync:
     name: workflow_dispatch
     repo: QZLin/scoop-app-trans
     id: sync-winscp-trans.yml
+
+niubash_bucket_update:
+  type: simple
+  condition:
+    name: simple_new_release
+    repo: unixwin/niubash
+  actions:
+    - name: workflow_dispatch
+      repo: QZLin/niubash-bucket
+      branch: master
+      id: update-manifest.yml
