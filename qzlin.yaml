@@ -78,6 +78,7 @@ winscp_trans_sync:
   action:
     name: workflow_dispatch
     repo: QZLin/scoop-app-trans
+    branch: master
     id: sync-winscp-trans.yml
 
 niubash_bucket_update:
