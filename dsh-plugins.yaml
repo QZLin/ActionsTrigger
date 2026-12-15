@@ -36,3 +36,18 @@ dsh-workspace-migrate:
     branch: main
     id: dsh-migrate.yml
 
+  - repo: QZLin/dsh-model-think-level
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+
+  - repo: QZLin/dsh-traffic-accounting
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+
+  - repo: QZLin/dsh-llm-mask
+    name: workflow_dispatch
+    branch: main
+    id: dsh-migrate.yml
+
