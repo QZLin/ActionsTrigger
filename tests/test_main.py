@@ -229,6 +229,22 @@ class RunLoopTestCase(unittest.TestCase):
         self.assertEqual(report.failed, {})
 
 
+class MainTestCase(unittest.TestCase):
+    def test_unit_failure_is_reported_without_failing_or_pruning_the_run(self):
+        from pathlib import Path
+
+        report = main.RunReport(Path('config'), failed={'BROKEN': 'ConnectTimeout'})
+        with mock.patch.object(main, 'setup_logging'), \
+                mock.patch.object(main, 'run', return_value=report), \
+                mock.patch.object(main, 'prune_duplicate_runs') as prune, \
+                mock.patch.object(main.ActionsCmd, 'error') as error:
+            exit_code = main.main()
+
+        self.assertEqual(exit_code, 0)
+        error.assert_called_once_with('1 unit(s) failed: BROKEN')
+        prune.assert_not_called()
+
+
 class VariableCollisionTestCase(unittest.TestCase):
     def test_rejects_all_colliding_units_before_execution(self):
         import tempfile

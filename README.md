@@ -142,10 +142,10 @@ Behavior worth knowing:
 * files are processed in sorted order; an empty file only warns, a unit without
   `type` or with an unknown `type` is reported and skipped
 * a unit that raises is reported as `::error::#UNIT failed: <error>` and the
-  remaining units still run; the job then fails, but nothing is pruned, because
-  an incomplete unit set would produce a meaningless key-information hash
-* exit codes: `0` success, `1` a unit failed, the config directory is missing or
-  the API rejected a call, `2` missing settings
+  remaining units still run; it does not fail the job, but nothing is pruned,
+  because an incomplete unit set would produce a meaningless key-information hash
+* exit codes: `0` success or one or more units failed, `1` the config directory
+  is missing or the API rejected a call, `2` missing settings
 
 ## Handlers
 

@@ -260,10 +260,11 @@ def main() -> int:
         logging.info(f'key information changed, observed by {", ".join(report.executed) or "no unit"}')
     else:
         logging.info(f'key information unchanged (state {report.fingerprint[:12]})')
-    # a unit failure leaves the key information incomplete, so nothing is pruned
+    # A unit failure leaves the key information incomplete, so nothing is pruned.
+    # Keep reporting failures without marking the whole run as failed.
     if report.failed:
         ActionsCmd.error(f'{len(report.failed)} unit(s) failed: {", ".join(report.failed)}')
-        return 1
+        return report.exit_code
 
     prune_duplicate_runs(report)
     return report.exit_code
